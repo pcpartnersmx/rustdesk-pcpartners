@@ -2615,6 +2615,10 @@ class _About extends StatefulWidget {
   State<_About> createState() => _AboutState();
 }
 
+/// La AGPL obliga a ofrecer el código de esta versión a quien reciba el programa.
+/// El flujo de compilación la llena con la dirección del repositorio.
+const kCodigoFuenteUrl = String.fromEnvironment('CODIGO_FUENTE_URL');
+
 class _AboutState extends State<_About> {
   @override
   Widget build(BuildContext context) {
@@ -2677,6 +2681,15 @@ class _AboutState extends State<_About> {
                     translate('Website'),
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
+              if (kCodigoFuenteUrl.isNotEmpty)
+                InkWell(
+                    onTap: () {
+                      launchUrlString(kCodigoFuenteUrl);
+                    },
+                    child: const Text(
+                      'Código fuente (AGPL-3.0)',
+                      style: linkStyle,
+                    ).marginSymmetric(vertical: 4.0)),
               Container(
                 decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
                 padding:
@@ -2689,7 +2702,7 @@ class _AboutState extends State<_About> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
+                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license\nVersión modificada por PC Partners, basada en RustDesk. Licencia AGPL-3.0.',
                             style: const TextStyle(color: Colors.white),
                           ),
                           Text(
