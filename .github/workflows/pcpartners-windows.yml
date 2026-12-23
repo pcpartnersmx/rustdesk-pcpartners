@@ -56,6 +56,29 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # La imagen de GitHub ya no trae `unzip`, y flutter-action lo usa sin revisar si fallo.
+      # Se sustituye con el tar de Windows (bsdtar), que tambien abre ZIP.
+      - name: Preparar unzip
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/unzip-bin"
+          cat > "$RUNNER_TEMP/unzip-bin/unzip" <<'SH'
+          #!/bin/bash
+          set -e
+          destino=.
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) destino="$2"; shift 2 ;;
+              -*) shift ;;
+              *) archivo="$1"; shift ;;
+            esac
+          done
+          mkdir -p "$destino"
+          /c/Windows/System32/tar.exe -xf "$archivo" -C "$destino"
+          SH
+          chmod +x "$RUNNER_TEMP/unzip-bin/unzip"
+          echo "$RUNNER_TEMP\\unzip-bin" >> "$GITHUB_PATH"
+
       - name: Install flutter
         id: flutter
         # arm64 builds with FLUTTER_WINDOWS_ARM_VERSION (>=3.44); x64 stays on FLUTTER_VERSION.
